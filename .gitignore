@@ -1,0 +1,27 @@
+node_modules/
+dist/
+
+# Архивы
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.gz
+*.bz2
+*.xz
+*.7z
+*.rar
+
+# Системные и временные файлы
+.DS_Store
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*~
+
+# Локальные настройки окружения
+.env
+.env.*
+!.env.example
