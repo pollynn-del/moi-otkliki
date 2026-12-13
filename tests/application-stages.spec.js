@@ -1,27 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { addApplication, signIn, stageButton } from './application-helpers.js';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
-  await page.getByLabel('Email', { exact: true }).fill('demo2@example.com');
-  await page.getByLabel('Пароль', { exact: true }).fill('Demo234!');
-  await page.getByRole('button', { name: 'Войти', exact: true }).click();
+  await signIn(page);
   await addApplication(page, 'Стажёр-аналитик');
   await addApplication(page, 'Аналитик отчётности');
 });
-
-async function addApplication(page, vacancy) {
-  await page.getByRole('button', { name: 'Добавить отклик' }).click();
-  const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Компания').fill('Тестовая компания');
-  await dialog.getByLabel('Название вакансии').fill(vacancy);
-  await dialog.getByRole('button', { name: 'Сохранить', exact: true }).click();
-  await expect(dialog).toBeHidden();
-  await expect(stageButton(page, vacancy)).toHaveText('Отклик отправлен');
-}
-
-function stageButton(page, vacancy) {
-  return page.getByRole('button', { name: `Этап отклика «${vacancy}»`, exact: true });
-}
 
 async function changeStage(page, vacancy, stage) {
   await stageButton(page, vacancy).click();
