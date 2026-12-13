@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Table } from '@heroui/react';
 import { stageGroupByName } from './demoApplications.js';
-import { applicationsKey, demoAccounts, demoSessionKey, loadAccountApplications } from './demoAccounts.js';
+import { applicationsKey, demoAccounts, demoSessionKey, InvalidApplicationsError, loadAccountApplications } from './demoAccounts.js';
 
 import ApplicationModal from './ApplicationModal.jsx';
 import NextStepModal from './NextStepModal.jsx';
@@ -48,19 +48,21 @@ function compareApplications(first, second) {
 
 const loadError = 'Не удалось загрузить отклики. Проверьте доступ к хранилищу браузера и попробуйте ещё раз.';
 
+function accountForSession(value) {
+  return value === 'active' ? demoAccounts[0] : demoAccounts.find(({ id }) => id === value);
+}
+
 function restoreSession() {
   try {
     const saved = localStorage.getItem(demoSessionKey);
-    const account = saved === 'active'
-      ? demoAccounts[0]
-      : demoAccounts.find(({ id }) => id === saved);
+    const account = accountForSession(saved);
     if (!account) return { account: null };
 
     const records = loadAccountApplications(account);
     if (saved === 'active') localStorage.setItem(demoSessionKey, account.id);
     return { account, records };
-  } catch {
-    return { error: loadError };
+  } catch (error) {
+    return { error: error instanceof InvalidApplicationsError ? error.message : loadError };
   }
 }
 
@@ -69,15 +71,24 @@ export default function App() {
   const [logoutError, setLogoutError] = useState(false);
 
   useEffect(() => {
+    function syncSession(event) {
+      if (event.storageArea !== localStorage || (event.key !== demoSessionKey && event.key !== null)) return;
+      setLogoutError(false);
+      setSession(restoreSession());
+    }
+
+    window.addEventListener('storage', syncSession);
     setSession(restoreSession());
+    return () => window.removeEventListener('storage', syncSession);
   }, []);
 
   function signIn(account) {
     let records;
     try {
+      if (accountForSession(localStorage.getItem(demoSessionKey))) return '';
       records = loadAccountApplications(account);
-    } catch {
-      return loadError;
+    } catch (error) {
+      return error instanceof InvalidApplicationsError ? error.message : loadError;
     }
     try {
       localStorage.setItem(demoSessionKey, account.id);
@@ -88,8 +99,9 @@ export default function App() {
     }
   }
 
-  function signOut() {
+  function signOut(account) {
     try {
+      if (localStorage.getItem(demoSessionKey) !== account.id) return;
       localStorage.removeItem(demoSessionKey);
       setLogoutError(false);
       setSession({ account: null });
@@ -115,7 +127,7 @@ export default function App() {
 
   return session.account
     ? <Applications key={session.account.id} account={session.account} initialRecords={session.records}
-        onSignOut={signOut} logoutError={logoutError} />
+        onSignOut={() => signOut(session.account)} logoutError={logoutError} />
     : <DemoLogin onSignIn={signIn} />;
 }
 
@@ -129,6 +141,7 @@ function Applications({ account, initialRecords, onSignOut, logoutError }) {
   function saveRecords(changeRecords) {
     const nextRecords = changeRecords(savedRecords.current);
     try {
+      if (localStorage.getItem(demoSessionKey) !== account.id) return false;
       localStorage.setItem(applicationsKey(account), JSON.stringify(nextRecords));
     } catch {
       setStorageError(true);
