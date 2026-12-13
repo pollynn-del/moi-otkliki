@@ -35,6 +35,20 @@ npm test
 
 Процесс в `.github/workflows/ci-pages.yml` запускает пять локальных тестов в Chromium Playwright и собирает приложение при каждом pull request и push в `main`. После успешных проверок push в `main` публикует содержимое `dist/`. При падении тестов HTML-отчёт доступен в разделе **Artifacts** запуска как `playwright-report`.
 
+### Smoke-тест опубликованного приложения
+
+После успешной публикации отдельная задача запускает smoke-тест по URL, который вернул GitHub Pages. В чистом контексте Playwright входит во второй демоаккаунт, создаёт вымышленный отклик и проверяет, что после перезагрузки отклик и сессия сохранились. При падении теста HTML-отчёт сохраняется как артефакт `playwright-smoke-report`.
+
+В репозитории откройте **Settings → Secrets and variables → Actions → Secrets**. Дважды выберите **New repository secret**, заполните **Name** и **Secret**, затем нажмите **Add secret**. Используйте `SMOKE_TEST_EMAIL` для email второго демоаккаунта и `SMOKE_TEST_PASSWORD` для его пароля из таблицы ниже. Workflow передаёт эти переменные только шагу smoke-теста.
+
+Для локального запуска установите Chromium по инструкции выше, задайте `SMOKE_TEST_EMAIL` и `SMOKE_TEST_PASSWORD` в окружении и выполните:
+
+```sh
+SMOKE_TEST_URL=https://pollynn-del.github.io/moi-otkliki/ npm run test:smoke
+```
+
+Для установленного Google Chrome можно дополнительно задать `PLAYWRIGHT_CHROME_CHANNEL=chrome`. Команда обращается к опубликованному сайту напрямую, без запуска Vite.
+
 ## Демонстрационный вход
 
 | Демоаккаунт | Email | Пароль |
