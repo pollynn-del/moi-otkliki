@@ -22,9 +22,18 @@ npx playwright install chromium
 npm test
 ```
 
-Для запуска с уже установленным Google Chrome используйте `PLAYWRIGHT_CHROME_CHANNEL=chrome npm test`. Playwright запускает отдельный сервер Vite на `127.0.0.1:49173` и создаёт чистый браузерный контекст для каждого теста.
+Для запуска с уже установленным Google Chrome используйте `PLAYWRIGHT_CHROME_CHANNEL=chrome npm test`. Playwright запускает отдельный сервер Vite на `http://127.0.0.1:49173/moi-otkliki/` и создаёт чистый браузерный контекст для каждого теста.
 
 В набор входят пять тестов. Они проверяют смену этапов, создание и редактирование отклика, обязательные поля, сохранение после перезагрузки, удаление последней записи и разделение списков демоаккаунтов.
+
+## Публикация в GitHub Pages
+
+Адрес после первого успешного выпуска — [pollynn-del.github.io/moi-otkliki/](https://pollynn-del.github.io/moi-otkliki/). Vite собирает ресурсы с префиксом `/moi-otkliki/`.
+
+1. В настройках репозитория откройте **Settings → Pages → Build and deployment** и выберите **GitHub Actions** в поле **Source**.
+2. Если в **Settings → Environments → github-pages** настроено ограничение по веткам, разрешите публикацию из `main`.
+
+Процесс в `.github/workflows/ci-pages.yml` запускает пять локальных тестов в Chromium Playwright и собирает приложение при каждом pull request и push в `main`. После успешных проверок push в `main` публикует содержимое `dist/`. При падении тестов HTML-отчёт доступен в разделе **Artifacts** запуска как `playwright-report`.
 
 ## Демонстрационный вход
 

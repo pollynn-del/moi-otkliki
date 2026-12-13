@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { addApplication, signIn } from './application-helpers.js';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
 });
 
 function vacancyButton(page, name) {

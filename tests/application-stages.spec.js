@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { addApplication, signIn, stageButton } from './application-helpers.js';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
+  await page.goto('./');
   await signIn(page);
   await addApplication(page, 'Стажёр-аналитик');
   await addApplication(page, 'Аналитик отчётности');
