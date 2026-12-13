@@ -13,6 +13,17 @@ npm run dev
 
 Откройте адрес, который Vite выведет в терминале. Для сборки выполните `npm run build`.
 
+## Локальные регрессионные тесты
+
+После `npm ci` установите Chromium для Playwright и запустите тесты:
+
+```sh
+npx playwright install chromium
+npm test
+```
+
+Для запуска с уже установленным Google Chrome используйте `PLAYWRIGHT_CHROME_CHANNEL=chrome npm test`. Playwright запускает отдельный сервер Vite на `127.0.0.1:49173` и создаёт чистый браузерный контекст для каждого теста.
+
 ## Демонстрационный вход
 
 | Демоаккаунт | Email | Пароль |

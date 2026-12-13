@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button, Modal, Table } from '@heroui/react';
 import { stageGroupByName } from './demoApplications.js';
 import { applicationsKey, demoAccounts, demoSessionKey, loadAccountApplications } from './demoAccounts.js';
@@ -122,19 +122,22 @@ export default function App() {
 function Applications({ account, initialRecords, onSignOut, logoutError }) {
   const [stage, setStage] = useState(allStages);
   const [records, setRecords] = useState(initialRecords);
+  const savedRecords = useRef(initialRecords);
   const [storageError, setStorageError] = useState(false);
   const [quickEdit, setQuickEdit] = useState(null);
   const [confirmingSignOut, setConfirmingSignOut] = useState(false);
-  function saveRecords(nextRecords) {
+  function saveRecords(changeRecords) {
+    const nextRecords = changeRecords(savedRecords.current);
     try {
       localStorage.setItem(applicationsKey(account), JSON.stringify(nextRecords));
-      setRecords(nextRecords);
-      setStorageError(false);
-      return true;
     } catch {
       setStorageError(true);
       return false;
     }
+    savedRecords.current = nextRecords;
+    setRecords(nextRecords);
+    setStorageError(false);
+    return true;
   }
 
   const sortedApplications = records.toSorted(compareApplications);
@@ -145,19 +148,19 @@ function Applications({ account, initialRecords, onSignOut, logoutError }) {
 
   function addApplication(application) {
     const record = { ...application, id: crypto.randomUUID() };
-    if (!saveRecords([...records, record])) return;
+    if (!saveRecords((current) => [...current, record])) return;
     if (stage !== allStages && stage !== record.stage) setStage(allStages);
   }
 
   function updateApplication(id, changes) {
-    if (!saveRecords(records.map((record) => record.id === id ? { ...record, ...changes } : record))) return;
+    if (!saveRecords((current) => current.map((record) => record.id === id ? { ...record, ...changes } : record))) return;
     if (changes.stage) {
       setStage((current) => current === changes.stage ? current : allStages);
     }
   }
 
   function deleteApplication(id) {
-    saveRecords(records.filter((record) => record.id !== id));
+    saveRecords((current) => current.filter((record) => record.id !== id));
   }
 
   return (
